@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家规调查 - 跨IP实时投票系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .container {
+            display: flex;
+            max-width: 1600px;
+            margin: 0 auto;
+            gap: 30px;
+        }
+        
+        /* 学校文字图标样式 */
+        .school-logo {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            max-width: 220px;
+            border: 3px solid #2c3e50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .chinese-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2c3e50;
+            line-height: 1.4;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .english-name {
+            font-size: 0.9rem;
+            color: #3498db;
+            font-weight: bold;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+        
+        .year {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-top: 5px;
+        }
+        
+        .school-badge {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            border: 2px solid #f1c40f;
+        }
+        
+        .school-badge i {
+            font-size: 2rem;
+            color: white;
+        }
+        
+        header {
+            width: 100%;
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+            padding-top: 30px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 3.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            letter-spacing: 1px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #3498db;
+            display: inline-block;
+            margin-left: 250px;
+        }
+        
+        .reset-btn {
+            position: absolute;
+            top: 30px;
+            right: 20px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 30px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .reset-btn:hover {
+            background-color: #c0392b;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(231, 76, 60, 0.4);
+        }
+        
+        .reset-btn:active {
+            transform: translateY(0);
+        }
+        
+        .reset-btn i {
+            font-size: 2rem;
+        }
+        
+        .rules-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .rule-item {
+            background-color: white;
+            border-radius: 25px;
+            padding: 20px 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            border: 4px solid #3498db;
+            display: flex;
+            align-items: center;
+            min-height: 180px;
+        }
+        
+        .rule-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.15);
+            border-color: #2980b9;
+        }
+        
+        .rule-item:active {
+            transform: translateY(0);
+        }
+        
+        .rule-label {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-right: 25px;
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        .rule-text {
+            font-size: 3.5rem;
+            color: #34495e;
+            flex: 1;
+        }
+        
+        .rule-count {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #e74c3c;
+            background-color: #f9f9f9;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #e74c3c;
+            margin-left: 15px;
+        }
+        
+        .chart-container {
+            flex: 1;
+            background-color: white;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chart-title {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .chart-wrapper {
+            flex: 1;
+            position: relative;
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px dashed #ecf0f1;
+        }
+        
+        .stat-box {
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .stat-label {
+            font-size: 1.5rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        .instructions {
+            text-align: center;
+            margin-top: 25px;
+            color: #7f8c8d;
+            font-size: 1.5rem;
+            font-style: italic;
+        }
+        
+        .reset-confirm {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .reset-confirm.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .confirm-box {
+            background-color: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+        
+        .reset-confirm.active .confirm-box {
+            transform: translateY(0);
+        }
+        
+        .confirm-title {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .confirm-text {
+            font-size: 1.8rem;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+        
+        .confirm-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .confirm-btn {
+            padding: 15px 30px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .confirm-yes {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .confirm-yes:hover {
+            background-color: #c0392b;
+        }
+        
+        .confirm-no {
+            background-color: #ecf0f1;
+            color: #2c3e50;
+        }
+        
+        .confirm-no:hover {
+            background-color: #bdc3c7;
+        }
+        
+        /* 状态指示器 */
+        .status-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #2ecc71;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 100;
+            opacity: 0.9;
+        }
+        
+        .status-indicator.connecting {
+            background-color: #3498db;
+        }
+        
+        .status-indicator.error {
+            background-color: #e74c3c;
+        }
+        
+        .status-indicator i {
+            font-size: 1.5rem;
+        }
+        
+        .user-stats {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background-color: #9b59b6;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 100;
+        }
+        
+        .user-stats i {
+            font-size: 1.5rem;
+        }
+        
+        .ip-display {
+            position: fixed;
+            top: 20px;
+            right: 220px;
+            background-color: rgba(52, 152, 219, 0.9);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-size: 1rem;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .realtime-badge {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background-color: #e74c3c;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(46, 204, 113, 0.95);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .notification.show {
+            opacity: 1;
+        }
+        
+        @media (max-width: 1200px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .rule-text {
+                font-size: 2.8rem;
+            }
+            
+            .rule-label {
+                font-size: 3.2rem;
+            }
+            
+            .reset-btn {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin: 0 auto 30px auto;
+                width: 200px;
+                justify-content: center;
+            }
+            
+            .school-logo {
+                position: relative;
+                top: auto;
+                left: auto;
+                margin: 0 auto 20px auto;
+                max-width: 280px;
+                padding: 25px;
+            }
+            
+            .chinese-name {
+                font-size: 2.2rem;
+            }
+            
+            .english-name {
+                font-size: 1rem;
+            }
+            
+            header {
+                padding-top: 0;
+            }
+            
+            h1 {
+                margin-left: 0;
+            }
+            
+            .status-indicator, .user-stats {
+                bottom: 10px;
+                font-size: 1rem;
+                padding: 8px 15px;
+            }
+            
+            .status-indicator {
+                right: 10px;
+            }
+            
+            .user-stats {
+                left: 10px;
+            }
+            
+            .ip-display, .realtime-badge {
+                top: 10px;
+                right: 10px;
+                font-size: 0.9rem;
+            }
+            
+            .realtime-badge {
+                top: 70px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .reset-btn {
+                font-size: 1.5rem;
+                padding: 12px 25px;
+            }
+            
+            .school-logo {
+                max-width: 240px;
+                padding: 15px;
+            }
+            
+            .chinese-name {
+                font-size: 1.6rem;
+            }
+            
+            .english-name {
+                font-size: 0.85rem;
+            }
+            
+            .year {
+                font-size: 1.1rem;
+            }
+            
+            .school-badge {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .school-badge i {
+                font-size: 1.6rem;
+            }
+            
+            .rule-text {
+                font-size: 2rem;
+            }
+            
+            .rule-label {
+                font-size: 2.5rem;
+                min-width: 60px;
+            }
+            
+            .rule-count {
+                width: 60px;
+                height: 60px;
+                font-size: 1.8rem;
+            }
+            
+            .rule-item {
+                min-height: 140px;
+                padding: 15px 20px;
+            }
+            
+            .chart-title {
+                font-size: 2rem;
+            }
+            
+            .stat-value {
+                font-size: 2rem;
+            }
+            
+            .confirm-title {
+                font-size: 2rem;
+            }
+            
+            .confirm-text {
+                font-size: 1.5rem;
+            }
+            
+            .confirm-btn {
+                font-size: 1.5rem;
+                padding: 12px 25px;
+            }
+            
+            .status-indicator, .user-stats {
+                font-size: 0.9rem;
+                padding: 6px 12px;
+            }
+            
+            .ip-display, .realtime-badge {
+                font-size: 0.8rem;
+                padding: 6px 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .school-logo {
+                max-width: 200px;
+            }
+            
+            .chinese-name {
+                font-size: 1.4rem;
+            }
+            
+            .english-name {
+                font-size: 0.75rem;
+            }
+            
+            .year {
+                font-size: 1rem;
+            }
+            
+            .school-badge {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .school-badge i {
+                font-size: 1.4rem;
+            }
+            
+            .status-indicator, .user-stats {
+                font-size: 0.8rem;
+                padding: 5px 10px;
+            }
+            
+            .ip-display, .realtime-badge {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 学校文字图标 -->
+    <div class="school-logo">
+        <div class="school-badge">
+            <i class="fas fa-school"></i>
+        </div>
+        <div class="chinese-name">潍坊高新区实验学校</div>
+        <div class="english-name">WEIFANG HI-TECH EXPERIMENTAL SCHOOL</div>
+        <div class="year">2010</div>
+    </div>
+    
+    <!-- IP地址显示 -->
+    <div class="ip-display" id="ipDisplay">
+        <i class="fas fa-network-wired"></i>
+        <span>IP: 获取中...</span>
+    </div>
+    
+    <!-- 实时同步徽章 -->
+    <div class="realtime-badge">
+        <i class="fas fa-bolt"></i>
+        <span>跨IP实时投票</span>
+    </div>
+    
+    <!-- 状态指示器 -->
+    <div class="status-indicator" id="statusIndicator">
+        <i class="fas fa-wifi"></i>
+        <span>连接服务器...</span>
+    </div>
+    
+    <!-- 用户统计 -->
+    <div class="user-stats" id="userStats">
+        <i class="fas fa-users"></i>
+        <span>在线: 1</span>
+    </div>
+    
+    <!-- 通知弹窗 -->
+    <div class="notification" id="notification">
+        <i class="fas fa-info-circle"></i>
+        <span id="notificationText">正在连接到服务器...</span>
+    </div>
+    
+    <!-- 重置确认弹窗 -->
+    <div class="reset-confirm" id="resetConfirm">
+        <div class="confirm-box">
+            <h3 class="confirm-title">全局重置确认</h3>
+            <p class="confirm-text">您确定要重置所有数据吗？这将清空所有用户的投票数据，所有客户端的数据都会被重置，此操作无法撤销。</p>
+            <div class="confirm-buttons">
+                <button class="confirm-btn confirm-yes" id="confirmYes">是，全局重置</button>
+                <button class="confirm-btn confirm-no" id="confirmNo">取消</button>
+            </div>
+        </div>
+    </div>
+    
+    <header>
+        <h1>A Survey of Family Rules</h1>
+        <button class="reset-btn" id="resetBtn">
+            <i class="fas fa-redo"></i>
+            <span>全局重置</span>
+        </button>
+    </header>
+    
+    <div class="container">
+        <!-- 家规列表区域 -->
+        <div class="rules-container">
+            <div class="rule-item" data-rule="A">
+                <div class="rule-label">A</div>
+                <div class="rule-text">Tidy your room</div>
+                <div class="rule-count" id="count-A">0</div>
+            </div>
+            
+            <div class="rule-item" data-rule="B">
+                <div class="rule-label">B</div>
+                <div class="rule-text">Don't play with the phone</div>
+                <div class="rule-count" id="count-B">0</div>
+            </div>
+            
+            <div class="rule-item" data-rule="C">
+                <div class="rule-label">C</div>
+                <div class="rule-text">Do your homework</div>
+                <div class="rule-count" id="count-C">0</div>
+            </div>
+            
+            <div class="rule-item" data-rule="D">
+                <div class="rule-label">D</div>
+                <div class="rule-text">Don't take the books down</div>
+                <div class="rule-count" id="count-D">0</div>
+            </div>
+            
+            <div class="rule-item" data-rule="E">
+                <div class="rule-label">E</div>
+                <div class="rule-text">Don't smoke</div>
+                <div class="rule-count" id="count-E">0</div>
+            </div>
+            
+            <div class="instructions">点击家规进行投票（实时同步到所有客户端，跨IP同步）</div>
+        </div>
+        
+        <!-- 图表区域 -->
+        <div class="chart-container">
+            <h2 class="chart-title">家规投票统计图表（实时更新）</h2>
+            <div class="chart-wrapper">
+                <canvas id="ruleChart"></canvas>
+            </div>
+            
+            <div class="stats-container">
+                <div class="stat-box">
+                    <div class="stat-value" id="totalClicks">0</div>
+                    <div class="stat-label">总投票数</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="mostClicked">-</div>
+                    <div class="stat-label">最受欢迎</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="leastClicked">-</div>
+                    <div class="stat-label">最少选择</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ 系统配置 ============
+        // 使用免费的WebSocket服务器（您需要替换为实际服务器地址）
+        const WS_SERVER_URL = 'wss://socketsbay.com/wss/v2/1/demo/';
+        // 备选服务器（如果上面不可用）
+        const WS_SERVER_URL_BACKUP = 'wss://ws.postman-echo.com/raw';
+        
+        // 投票数据
+        let rules = {
+            'A': { text: 'Tidy your room', count: 0, color: '#3498db' },
+            'B': { text: 'Don\'t play with the phone', count: 0, color: '#2ecc71' },
+            'C': { text: 'Do your homework', count: 0, color: '#e74c3c' },
+            'D': { text: 'Don\'t take the books down', count: 0, color: '#f39c12' },
+            'E': { text: 'Don\'t smoke', count: 0, color: '#9b59b6' }
+        };
+        
+        // 系统状态
+        let clientId = null;
+        let userIp = '未知';
+        let onlineUsers = 1;
+        let ws = null;
+        let reconnectAttempts = 0;
+        const MAX_RECONNECT_ATTEMPTS = 10;
+        const RECONNECT_DELAY = 3000;
+        
+        // ============ WebSocket连接管理 ============
+        function connectWebSocket() {
+            try {
+                updateStatus('正在连接服务器...', 'connecting', 'fa-wifi');
+                showNotification('正在连接到投票服务器...');
+                
+                // 生成客户端ID
+                clientId = 'client_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                
+                // 尝试连接主服务器
+                ws = new WebSocket(WS_SERVER_URL);
+                
+                ws.onopen = function() {
+                    console.log('WebSocket连接成功');
+                    updateStatus('已连接', 'connected', 'fa-link');
+                    showNotification('已连接到投票服务器');
+                    reconnectAttempts = 0;
+                    
+                    // 发送连接消息
+                    sendToServer({
+                        type: 'client_connect',
+                        clientId: clientId,
+                        timestamp: Date.now()
+                    });
+                    
+                    // 请求当前投票数据
+                    setTimeout(() => {
+                        sendToServer({
+                            type: 'get_data',
+                            clientId: clientId
+                        });
+                    }, 1000);
+                };
+                
+                ws.onmessage = function(event) {
+                    try {
+                        const message = JSON.parse(event.data);
+                        handleServerMessage(message);
+                    } catch (e) {
+                        console.log('收到非JSON消息:', event.data);
+                    }
+                };
+                
+                ws.onerror = function(error) {
+                    console.error('WebSocket错误:', error);
+                    updateStatus('连接错误', 'error', 'fa-exclamation-triangle');
+                    
+                    // 如果主服务器失败，尝试备用服务器
+                    setTimeout(() => {
+                        if (reconnectAttempts === 0) {
+                            connectBackupWebSocket();
+                        }
+                    }, 2000);
+                };
+                
+                ws.onclose = function() {
+                    console.log('WebSocket连接关闭');
+                    updateStatus('连接断开', 'error', 'fa-plug');
+                    
+                    // 尝试重连
+                    if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+                        reconnectAttempts++;
+                        setTimeout(() => {
+                            console.log(`尝试重新连接 (${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})`);
+                            connectWebSocket();
+                        }, RECONNECT_DELAY);
+                    }
+                };
+                
+            } catch (e) {
+                console.error('连接WebSocket失败:', e);
+                updateStatus('连接失败', 'error', 'fa-exclamation-triangle');
+                setTimeout(() => connectBackupWebSocket(), 2000);
+            }
+        }
+        
+        function connectBackupWebSocket() {
+            try {
+                console.log('尝试连接备用服务器...');
+                ws = new WebSocket(WS_SERVER_URL_BACKUP);
+                
+                ws.onopen = function() {
+                    console.log('备用服务器连接成功');
+                    updateStatus('已连接(备用)', 'connected', 'fa-link');
+                    showNotification('已连接到备用服务器');
+                    reconnectAttempts = 0;
+                    
+                    sendToServer({
+                        type: 'client_connect',
+                        clientId: clientId,
+                        timestamp: Date.now()
+                    });
+                };
+                
+                ws.onmessage = function(event) {
+                    try {
+                        const message = JSON.parse(event.data);
+                        handleServerMessage(message);
+                    } catch (e) {
+                        console.log('备用服务器收到消息:', event.data);
+                    }
+                };
+                
+            } catch (e) {
+                console.error('连接备用服务器失败:', e);
+                updateStatus('无服务器连接', 'error', 'fa-laptop');
+            }
+        }
+        
+        function sendToServer(data) {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                try {
+                    ws.send(JSON.stringify(data));
+                    return true;
+                } catch (e) {
+                    console.error('发送消息失败:', e);
+                    return false;
+                }
+            }
+            return false;
+        }
+        
+        // ============ 消息处理 ============
+        function handleServerMessage(message) {
+            switch(message.type) {
+                case 'welcome':
+                    userIp = message.ip || '未知';
+                    updateIpDisplay();
+                    showNotification(`欢迎！您的IP: ${userIp}`);
+                    break;
+                    
+                case 'vote_data':
+                    // 更新投票数据
+                    if (message.data) {
+                        Object.keys(rules).forEach(key => {
+                            if (message.data[key] !== undefined) {
+                                rules[key].count = parseInt(message.data[key]) || 0;
+                            }
+                        });
+                        updateDisplay();
+                        updateChart();
+                        updateStats();
+                    }
+                    break;
+                    
+                case 'vote_update':
+                    // 其他用户投票
+                    if (message.rule && rules[message.rule]) {
+                        rules[message.rule].count++;
+                        updateDisplay();
+                        updateChart();
+                        updateStats();
+                        
+                        if (message.clientId !== clientId) {
+                            const ipInfo = message.ip ? `(IP: ${message.ip})` : '';
+                            showNotification(`新投票: 规则 ${message.rule} ${ipInfo}`);
+                        }
+                    }
+                    break;
+                    
+                case 'reset_data':
+                    // 数据重置
+                    Object.keys(rules).forEach(key => {
+                        rules[key].count = 0;
+                    });
+                    updateDisplay();
+                    updateChart();
+                    updateStats();
+                    
+                    if (message.clientId !== clientId) {
+                        showNotification('数据已被管理员重置');
+                    }
+                    break;
+                    
+                case 'user_count':
+                    // 在线用户数
+                    onlineUsers = message.count || 1;
+                    updateUserStats();
+                    break;
+                    
+                case 'error':
+                    console.error('服务器错误:', message.message);
+                    showNotification(`服务器错误: ${message.message}`);
+                    break;
+            }
+        }
+        
+        // ============ UI更新函数 ============
+        function updateStatus(text, status, icon) {
+            const indicator = document.getElementById('statusIndicator');
+            indicator.innerHTML = `<i class="fas ${icon}"></i><span>${text}</span>`;
+            indicator.className = 'status-indicator';
+            
+            if (status === 'connecting') {
+                indicator.classList.add('connecting');
+            } else if (status === 'error') {
+                indicator.classList.add('error');
+            }
+        }
+        
+        function updateIpDisplay() {
+            const ipDisplay = document.getElementById('ipDisplay');
+            ipDisplay.innerHTML = `<i class="fas fa-network-wired"></i><span>IP: ${userIp}</span>`;
+        }
+        
+        function updateUserStats() {
+            const userStats = document.getElementById('userStats');
+            userStats.innerHTML = `<i class="fas fa-users"></i><span>在线: ${onlineUsers}</span>`;
+        }
+        
+        function showNotification(text, duration = 3000) {
+            const notification = document.getElementById('notification');
+            const textEl = document.getElementById('notificationText');
+            
+            textEl.textContent = text;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, duration);
+        }
+        
+        function updateDisplay() {
+            Object.keys(rules).forEach(key => {
+                document.getElementById(`count-${key}`).textContent = rules[key].count;
+            });
+        }
+        
+        // ============ 图表初始化 ============
+        const ctx = document.getElementById('ruleChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(rules).map(key => `规则 ${key}`),
+                datasets: [{
+                    label: '投票次数',
+                    data: Object.values(rules).map(rule => rule.count),
+                    backgroundColor: Object.values(rules).map(rule => rule.color),
+                    borderColor: Object.values(rules).map(rule => rule.color),
+                    borderWidth: 2,
+                    borderRadius: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const ruleKey = Object.keys(rules)[context.dataIndex];
+                                return `${rules[ruleKey].text}: ${context.parsed.y} 票`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 },
+                        title: {
+                            display: true,
+                            text: '投票次数'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            font: {
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        function updateChart() {
+            chart.data.datasets[0].data = Object.values(rules).map(rule => rule.count);
+            chart.update();
+        }
+        
+        function updateStats() {
+            const totalClicks = Object.values(rules).reduce((sum, rule) => sum + rule.count, 0);
+            document.getElementById('totalClicks').textContent = totalClicks;
+            
+            let maxCount = -1, minCount = Infinity;
+            let mostClicked = '-', leastClicked = '-';
+            
+            Object.keys(rules).forEach(key => {
+                if (rules[key].count > maxCount) {
+                    maxCount = rules[key].count;
+                    mostClicked = key;
+                }
+                if (rules[key].count < minCount) {
+                    minCount = rules[key].count;
+                    leastClicked = key;
+                }
+            });
+            
+            document.getElementById('mostClicked').textContent = maxCount === 0 ? '-' : mostClicked;
+            document.getElementById('leastClicked').textContent = minCount === 0 && totalClicks === 0 ? '-' : leastClicked;
+        }
+        
+        // ============ 投票事件处理 ============
+        document.querySelectorAll('.rule-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const ruleKey = this.getAttribute('data-rule');
+                
+                // 发送投票到服务器
+                const success = sendToServer({
+                    type: 'vote',
+                    clientId: clientId,
+                    rule: ruleKey,
+                    timestamp: Date.now()
+                });
+                
+                if (success) {
+                    // 如果发送成功，服务器会广播更新
+                    updateStatus('投票发送中...', 'connecting', 'fa-paper-plane');
+                    showNotification(`投票给规则 ${ruleKey}`);
+                    
+                    // 先更新本地显示（为了更好的用户体验）
+                    rules[ruleKey].count++;
+                    updateDisplay();
+                    updateChart();
+                    updateStats();
+                } else {
+                    // 如果发送失败，显示错误
+                    updateStatus('投票失败', 'error', 'fa-exclamation-triangle');
+                    showNotification('投票失败，请检查网络连接');
+                    
+                    // 回滚本地更新
+                    rules[ruleKey].count--;
+                }
+                
+                // 点击动画
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+        
+        // ============ 重置功能 ============
+        const resetBtn = document.getElementById('resetBtn');
+        const resetConfirm = document.getElementById('resetConfirm');
+        const confirmYes = document.getElementById('confirmYes');
+        const confirmNo = document.getElementById('confirmNo');
+        
+        resetBtn.addEventListener('click', function() {
+            resetConfirm.classList.add('active');
+        });
+        
+        confirmYes.addEventListener('click', function() {
+            // 发送重置请求到服务器
+            const success = sendToServer({
+                type: 'reset',
+                clientId: clientId,
+                timestamp: Date.now()
+            });
+            
+            if (success) {
+                showNotification('重置请求已发送');
+            } else {
+                showNotification('重置请求发送失败');
+            }
+            
+            resetConfirm.classList.remove('active');
+            
+            // 按钮反馈动画
+            resetBtn.innerHTML = '<i class="fas fa-check"></i><span>已发送</span>';
+            resetBtn.style.backgroundColor = '#2ecc71';
+            setTimeout(() => {
+                resetBtn.innerHTML = '<i class="fas fa-redo"></i><span>全局重置</span>';
+                resetBtn.style.backgroundColor = '#e74c3c';
+            }, 1500);
+        });
+        
+        confirmNo.addEventListener('click', function() {
+            resetConfirm.classList.remove('active');
+        });
+        
+        resetConfirm.addEventListener('click', function(e) {
+            if (e.target === this) {
+                resetConfirm.classList.remove('active');
+            }
+        });
+        
+        // ============ 获取IP地址 ============
+        async function getUserIP() {
+            try {
+                // 使用多个IP查询服务
+                const ipServices = [
+                    'https://api.ipify.org?format=json',
+                    'https://api.my-ip.io/ip.json',
+                    'https://ipapi.co/json/'
+                ];
+                
+                for (const service of ipServices) {
+                    try {
+                        const response = await fetch(service, { timeout: 5000 });
+                        if (response.ok) {
+                            const data = await response.json();
+                            if (data.ip) {
+                                userIp = data.ip;
+                                break;
+                            }
+                        }
+                    } catch (e) {
+                        continue;
+                    }
+                }
+            } catch (e) {
+                console.log('获取IP失败:', e);
+            }
+            
+            updateIpDisplay();
+            return userIp;
+        }
+        
+        // ============ 系统初始化 ============
+        async function init() {
+            console.log('跨IP实时投票系统启动');
+            
+            // 获取用户IP
+            await getUserIP();
+            
+            // 连接WebSocket服务器
+            connectWebSocket();
+            
+            // 初始化显示
+            updateDisplay();
+            updateChart();
+            updateStats();
+            updateUserStats();
+            
+            // 启动校徽动画
+            const schoolBadge = document.querySelector('.school-badge');
+            let rotation = 0;
+            function rotateBadge() {
+                rotation += 0.5;
+                if (rotation >= 360) rotation = 0;
+                schoolBadge.style.transform = `rotate(${rotation}deg)`;
+                requestAnimationFrame(rotateBadge);
+            }
+            rotateBadge();
+            
+            // 模拟服务器消息（演示用）
+            setTimeout(() => {
+                if (!ws || ws.readyState !== WebSocket.OPEN) {
+                    // 如果连接失败，使用模拟数据演示
+                    showNotification('使用演示模式（无服务器连接）');
+                    updateStatus('演示模式', 'error', 'fa-laptop');
+                    
+                    // 添加一些演示数据
+                    Object.keys(rules).forEach(key => {
+                        rules[key].count = Math.floor(Math.random() * 10);
+                    });
+                    updateDisplay();
+                    updateChart();
+                    updateStats();
+                }
+            }, 5000);
+        }
+        
+        // 启动系统
+        window.addEventListener('load', init);
+        
+        // 页面关闭前清理
+        window.addEventListener('beforeunload', () => {
+            if (ws) {
+                ws.close();
+            }
+        });
+    </script>
+</body>
+</html>
